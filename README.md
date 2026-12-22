@@ -1,3 +1,54 @@
+# autocad-mcp-full
+
+Bản mở rộng của **[puran-water/autocad-mcp](https://github.com/puran-water/autocad-mcp)**, thêm hỗ trợ AutoCAD đầy đủ (`acad.exe`) và bộ công cụ để AI đọc, vẽ và tự kiểm tra bản vẽ.
+
+*An extended version of [puran-water/autocad-mcp](https://github.com/puran-water/autocad-mcp) that adds full AutoCAD (`acad.exe`) support and drawing read-back tools.*
+
+## Ghi công tác giả gốc / Credits
+
+MCP server trong repo này do **[Puran Water](https://puranwater.com/)** ([@puran-water](https://github.com/puran-water)) và các cộng tác viên của autocad-mcp viết: hvkshetry, Gianni, Congcong Fan, lucaszuzu17. Gần như toàn bộ mã trong `src/`, `lisp-code/`, `scripts/`, `docs/` và `tests/` là của họ. Lịch sử commit gốc được giữ nguyên, tách từ commit [`d8d537d`](https://github.com/puran-water/autocad-mcp/commit/d8d537d295976f97e30d7eacdc71e6e440dd02b9) (2026-11-16).
+
+Bản gốc phát hành theo giấy phép MIT; file [LICENSE](LICENSE) được giữ nguyên. Đây là bản sửa đổi độc lập, không phải bản chính thức và không được tác giả gốc bảo trợ. Lỗi của phần thêm vào xin đừng báo cho repo gốc.
+
+*The MCP server is the work of Puran Water and the autocad-mcp contributors, used under the MIT License. This is an independent modified version, not affiliated with or endorsed by them.*
+
+## Khác gì so với bản gốc
+
+| Phần | Thay đổi |
+|---|---|
+| `src/autocad_mcp/native_job.py`, `server.py` | `system.job launch` nhận cả `acad.exe`, không chỉ `acadlt.exe`. Mã lỗi đổi thành `AUTOCAD_EXECUTABLE_REQUIRED`. |
+| `tests/test_full_acad.py` | Kiểm tra thay đổi trên. |
+| `tools/DWGTXT.lsp` | Chuyển toàn bộ bản vẽ thành văn bản (lệnh `DWG2TXT`, hàm `dt:export`), và chạy từng mẻ vẽ có hoàn tác khi lỗi (`dt:run`). Cần AutoCAD 2021+. |
+| `tools/tests/` | Tự kiểm tra `DWGTXT.lsp`: chạy `tools\tests\dwgtxt_test.cmd`. |
+| `.claude/skills/ve-autocad/` | Skill Claude Code: đọc bản vẽ → vẽ một mẻ → đọc lại và so sánh → sửa. |
+
+Vì mã nguồn đã đổi nên `system.runtime` báo `different_build`: chứng nhận `native-qualification.json` của bản gốc không áp dụng cho bản này. Hãy thử trên bản vẽ nháp trước khi dùng thật.
+
+## Cài đặt
+
+Cần Windows, Python 3.10+, [uv](https://docs.astral.sh/uv/) và AutoCAD. Tải repo này về, rồi trong thư mục đó:
+
+```powershell
+uv sync
+claude mcp add autocad-mcp -e AUTOCAD_MCP_BACKEND=file_ipc -e AUTOCAD_MCP_IPC_LONG_TIMEOUT=600 -- <thư mục repo>/.venv/Scripts/python.exe -m autocad_mcp
+```
+
+Mở thư mục repo bằng Claude Code là dùng được skill `ve-autocad`.
+
+## Cập nhật từ bản gốc
+
+```powershell
+git remote add upstream https://github.com/puran-water/autocad-mcp.git   # chỉ lần đầu
+git fetch upstream
+git merge upstream/main
+uv sync
+uv run pytest -q
+```
+
+---
+
+*Từ đây trở xuống là README của bản gốc / Original upstream README:*
+
 # AutoCAD MCP Server
 
 ## PuranOS role and current scope

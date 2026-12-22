@@ -52,7 +52,8 @@ Thumbs.db
 *.log
 
 # Claude Code
-.claude/
+.claude/*
+!.claude/skills/
 
 # User-specific configuration
 claude_desktop_config.json
