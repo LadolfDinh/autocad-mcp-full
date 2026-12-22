@@ -83,8 +83,9 @@ def launch(drawing, directory, executable):
     directory, executable = Path(directory), Path(executable)
     if not directory.is_absolute() or not executable.is_absolute():
         raise ValueError("ABSOLUTE_JOB_PATHS_REQUIRED")
-    if not executable.is_file() or executable.name.lower() != "acadlt.exe":
-        raise ValueError("AUTOCAD_LT_EXECUTABLE_REQUIRED")
+    # Differs from upstream: accept full AutoCAD (acad.exe) as well as AutoCAD LT.
+    if not executable.is_file() or executable.name.lower() not in ("acad.exe", "acadlt.exe"):
+        raise ValueError("AUTOCAD_EXECUTABLE_REQUIRED")
     with exclusive_read_check(drawing):
         pass
     original = fingerprint(drawing)

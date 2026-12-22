@@ -488,7 +488,7 @@ async def system(
       revision      — Journaled native batch/read/export_page/frames/plot/save/checkpoint. data: {action, drawing, ...}
       desktop       — Read Windows state/pending receipt without IPC init; data: {screenshot_path?}.
       worker        — File queue lifecycle. data: {action: observe|prepare|stop|renew, drawing?, session?}. Renew saves and renews the same document; others bypass IPC init.
-      job           — Isolated AutoCAD LT job. launch: {action, drawing, ipc_dir, executable}; observe/attach/close: {action, path: absolute job.json}. No keyboard input; close saves first.
+      job           — Isolated AutoCAD or AutoCAD LT job (acad.exe or acadlt.exe). launch: {action, drawing, ipc_dir, executable}; observe/attach/close: {action, path: absolute job.json}. No keyboard input; close saves first.
       acknowledge   — Acknowledge reconciled completion or proven v2 cancellation. data: {request_id}
       execute_lisp  — Execute arbitrary AutoLISP code (File IPC only). data: {code}
 
