@@ -20,20 +20,60 @@ Bản gốc phát hành theo giấy phép MIT; file [LICENSE](LICENSE) được 
 | `tests/test_full_acad.py` | Kiểm tra thay đổi trên. |
 | `tools/DWGTXT.lsp` | Chuyển toàn bộ bản vẽ thành văn bản (lệnh `DWG2TXT`, hàm `dt:export`), và chạy từng mẻ vẽ có hoàn tác khi lỗi (`dt:run`). Cần AutoCAD 2021+. |
 | `tools/tests/` | Tự kiểm tra `DWGTXT.lsp`: chạy `tools\tests\dwgtxt_test.cmd`. |
+| `.mcp.json` | Để Claude Code tự nhận MCP server khi mở thư mục repo. |
 | `.claude/skills/ve-autocad/` | Skill Claude Code: đọc bản vẽ → vẽ một mẻ → đọc lại và so sánh → sửa. |
 
 Vì mã nguồn đã đổi nên `system.runtime` báo `different_build`: chứng nhận `native-qualification.json` của bản gốc không áp dụng cho bản này. Hãy thử trên bản vẽ nháp trước khi dùng thật.
 
 ## Cài đặt
 
-Cần Windows, Python 3.10+, [uv](https://docs.astral.sh/uv/) và AutoCAD. Tải repo này về, rồi trong thư mục đó:
+### 1. Chuẩn bị
+
+- Windows 10/11 và **AutoCAD 2021 trở lên**. Mới thử trên AutoCAD 2027; các phiên bản khác và AutoCAD LT chưa thử (`DWGTXT.lsp` dùng hàm Visual LISP mà bản LT hỗ trợ hạn chế).
+- [Git](https://git-scm.com/downloads/win).
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (tự tải Python nếu máy chưa có).
+- [Claude Code](https://code.claude.com/docs/en/setup), đã đăng nhập.
+
+### 2. Tải về và cài
+
+Mở PowerShell:
 
 ```powershell
+git clone https://github.com/LadolfDinh/autocad-mcp-full.git
+cd autocad-mcp-full
 uv sync
-claude mcp add autocad-mcp -e AUTOCAD_MCP_BACKEND=file_ipc -e AUTOCAD_MCP_IPC_LONG_TIMEOUT=600 -- <thư mục repo>/.venv/Scripts/python.exe -m autocad_mcp
 ```
 
-Mở thư mục repo bằng Claude Code là dùng được skill `ve-autocad`.
+### 3. Vẽ thử
+
+```powershell
+claude
+```
+
+Lần đầu, Claude Code hỏi có tin thư mục này và có dùng MCP server `autocad-mcp` (khai báo trong `.mcp.json`) không: chọn đồng ý. Lỡ từ chối thì chạy `claude mcp reset-project-choices` rồi mở lại `claude`.
+
+Sau đó cứ nói bằng tiếng Việt, ví dụ:
+
+> Tạo bản vẽ mới trên Desktop, vẽ mặt bằng phòng 4000x3000, tường dày 200, có cửa đi 900
+
+Claude tự tìm AutoCAD trên máy, mở lên, vẽ, đọc lại để kiểm tra rồi lưu. Lần đầu nên thử trên bản vẽ nháp.
+
+### 4. Dùng ở mọi thư mục (không bắt buộc)
+
+Các bước trên chỉ có tác dụng khi mở Claude Code trong thư mục repo. Muốn dùng ở bất kỳ đâu, đứng trong thư mục repo và chạy bằng PowerShell:
+
+```powershell
+claude mcp add --scope user autocad-mcp -e AUTOCAD_MCP_BACKEND=file_ipc -e AUTOCAD_MCP_IPC_LONG_TIMEOUT=600 '--' uv run --directory "$PWD" python -m autocad_mcp
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse -Force .claude\skills\ve-autocad "$HOME\.claude\skills\"
+```
+
+Giữ nguyên dấu nháy ở `'--'`, thiếu nó PowerShell sẽ báo lỗi. Đừng xoá hay chuyển chỗ thư mục repo, vì MCP chạy từ đó. Sau mỗi lần `git pull`, chạy lại lệnh `Copy-Item`: bản skill đã chép được ưu tiên hơn bản trong repo.
+
+### Kiểm tra khi có trục trặc
+
+- `claude mcp list`: `autocad-mcp` phải báo đã kết nối.
+- `tools\tests\dwgtxt_test.cmd`: phải hiện `DWGTXT TEST: PASS`. AutoCAD không nằm trong `Program Files` thì đặt biến `ACCORE` trỏ tới `accoreconsole.exe` trước.
 
 ## Cập nhật từ bản gốc
 

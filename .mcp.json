@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "autocad-mcp": {
+      "command": "uv",
+      "args": ["run", "--directory", "${CLAUDE_PROJECT_DIR:-.}", "python", "-m", "autocad_mcp"],
+      "env": {
+        "AUTOCAD_MCP_BACKEND": "file_ipc",
+        "AUTOCAD_MCP_IPC_LONG_TIMEOUT": "600"
+      }
+    }
+  }
+}

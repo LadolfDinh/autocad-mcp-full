@@ -9,7 +9,7 @@ Nguyên tắc: **không tin kết quả trả về của lệnh vẽ, chỉ tin 
 `ok:true` không có nghĩa là hình đúng.
 
 Các công cụ: MCP `autocad-mcp` (tool `system`, `drawing`, `entity`, `layer`, `block`,
-`annotation`, `view`) và `REPO/tools/DWGTXT.lsp` (`REPO` là đường dẫn tuyệt đối tới thư mục gốc repo này, dùng dấu `/`), có 2 hàm:
+`annotation`, `view`) và `REPO/tools/DWGTXT.lsp` (`REPO` là thư mục gốc của repo autocad-mcp-full, xem bước 2), có 2 hàm:
 
 - `(dt:export "file.txt")`: ghi toàn bộ bản vẽ ra text, mỗi đối tượng 1 dòng, bắt đầu bằng `[HANDLE]`.
 - `(dt:run "me.lsp")`: chạy một mẻ vẽ. Nó tắt OSNAP, bắt lỗi, và hoàn tác cả mẻ nếu lỗi.
@@ -25,17 +25,31 @@ Thiếu thông tin làm thay đổi hình thì hỏi người dùng. Thiếu chi
 
 ## 2. Mở bản vẽ
 
+Tìm hai đường dẫn sau **một lần** ở đầu phiên, viết bằng dấu `/`:
+
+- `REPO`: gọi tool `system`, `operation: "runtime"`. Trường `module` có dạng
+  `REPO/src/autocad_mcp/server.py`; bỏ phần đuôi đó là ra `REPO`. Nếu không có
+  `REPO/tools/DWGTXT.lsp` thì MCP đang chạy từ repo khác: báo người dùng đăng ký lại MCP theo README.
+- `ACAD` và file mẫu, bằng PowerShell:
+
+  ```powershell
+  Get-ChildItem "$env:ProgramFiles\Autodesk\AutoCAD*\acad.exe","$env:ProgramFiles\Autodesk\AutoCAD LT*\acadlt.exe" -ErrorAction SilentlyContinue | % FullName
+  Get-ChildItem "$env:LOCALAPPDATA\Autodesk\AutoCAD*\R*\*\Template\*iso.dwt" -ErrorAction SilentlyContinue | % FullName
+  ```
+
+  Có nhiều phiên bản thì lấy bản mới nhất, và file mẫu `acadiso.dwt` (bản LT: `acadltiso.dwt`) của
+  **cùng phiên bản** đó. Không thấy gì thì hỏi người dùng AutoCAD cài ở đâu, đừng đoán.
+
 Tạo thư mục làm việc `W = C:/temp/ve-autocad/<tên>-<yyyymmdd-hhmm>`.
 
 - **Bản vẽ có sẵn**: chép một bản dự phòng vào W trước. Bước đóng job sẽ lưu đè file DWG.
-- **Bản vẽ mới**: chép `%LOCALAPPDATA%/Autodesk/AutoCAD 2027/R26.0/enu/Template/acadiso.dwt`
-  thành `<tên>.dwg`. Không dùng `drawing create`: lệnh đó **xoá sạch** bản vẽ đang mở.
+- **Bản vẽ mới**: chép file mẫu vừa tìm được thành `<tên>.dwg`. Không dùng `drawing create`: lệnh đó **xoá sạch** bản vẽ đang mở.
 
 Mở bằng tool `system`, `operation: "job"`:
 
-1. `{"action":"launch","drawing":"<dwg>","ipc_dir":"W/ipc","executable":"C:/Program Files/Autodesk/AutoCAD 2027/acad.exe"}`
+1. `{"action":"launch","drawing":"<dwg>","ipc_dir":"W/ipc","executable":"<ACAD>"}`
    (`ipc_dir` phải là thư mục chưa tồn tại, file DWG không được đang mở).
-2. Chờ khoảng 30 giây, rồi `{"action":"attach","path":"W/ipc/job.json"}`. Chưa được thì xem
+2. Chờ khoảng 30 đến 60 giây, rồi `{"action":"attach","path":"W/ipc/job.json"}`. Chưa được thì xem
    `{"action":"observe",...}`: thường do hộp thoại (thiếu font...) đang chờ người dùng bấm.
    Không launch lần hai.
 
