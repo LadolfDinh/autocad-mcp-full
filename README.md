@@ -6,11 +6,11 @@ Bản mở rộng của **[puran-water/autocad-mcp](https://github.com/puran-wat
 
 ## Ghi công tác giả gốc / Credits
 
-MCP server trong repo này do **[Puran Water](https://puranwater.com/)** ([@puran-water](https://github.com/puran-water)) và các cộng tác viên của autocad-mcp viết: hvkshetry, Gianni, Congcong Fan, lucaszuzu17. Gần như toàn bộ mã trong `src/`, `lisp-code/`, `scripts/`, `docs/` và `tests/` là của họ. Lịch sử commit gốc được giữ nguyên, tách từ commit [`d8d537d`](https://github.com/puran-water/autocad-mcp/commit/d8d537d295976f97e30d7eacdc71e6e440dd02b9) (2026-11-16).
+MCP server trong repo này do **[Puran Water](https://puranwater.com/)** ([@puran-water](https://github.com/puran-water)) và các cộng tác viên của autocad-mcp viết: hvkshetry, Gianni, Congcong Fan, lucaszuzu17. Gần như toàn bộ mã trong `src/`, `lisp-code/`, `scripts/`, `docs/` và `tests/` là của họ. Lịch sử commit gốc được giữ nguyên, tách từ commit [`d8d537d`](https://github.com/puran-water/autocad-mcp/commit/d8d537d295976f97e30d7eacdc71e6e440dd02b9) (2026-11-16). Phần tạo DXF không cần AutoCAD dùng thư viện [ezdxf](https://github.com/mozman/ezdxf) của Manfred Moitzi.
 
 Bản gốc phát hành theo giấy phép MIT; file [LICENSE](LICENSE) được giữ nguyên. Đây là bản sửa đổi độc lập, không phải bản chính thức và không được tác giả gốc bảo trợ. Lỗi của phần thêm vào xin đừng báo cho repo gốc.
 
-*The MCP server is the work of Puran Water and the autocad-mcp contributors, used under the MIT License. This is an independent modified version, not affiliated with or endorsed by them.*
+*The MCP server is the work of Puran Water and the autocad-mcp contributors, used under the MIT License. The headless backend uses [ezdxf](https://github.com/mozman/ezdxf) by Manfred Moitzi. This is an independent modified version, not affiliated with or endorsed by them.*
 
 ## Khác gì so với bản gốc
 
